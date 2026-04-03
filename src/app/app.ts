@@ -18,24 +18,47 @@ export interface Task {
   template: `
     <h1>Gestion des tâches</h1>
 
-    <!-- Interpolation : total -->
     <p>Total des tâches : {{ tasks.length }}</p>
 
-    <!-- Two-way binding : ajout -->
-    <input type="text" [(ngModel)]="newTitle" placeholder="Nouvelle tâche..." />
+    <input
+      type="text"
+      [(ngModel)]="newTitle"
+      placeholder="Nouvelle tâche..."
+    />
+      <input
+      type="radio"
+      name="difficulty"
+      value="low"
+      [(ngModel)]="difficulty"
+    /> Low
+    <input
+      type="radio"
+      name="difficulty"
+      value="medium"
+      [(ngModel)]="difficulty"
+    /> Medium
+    <input
+      type="radio"
+      name="difficulty"
+      value="high"
+      [(ngModel)]="difficulty"
+    /> High
 
-    <!-- Property binding + Event binding -->
-    <button [disabled]="newTitle.trim() === ''" (click)="addTask()">
+    <button
+      [disabled]="newTitle.trim() === ''"
+      (click)="addTask()">
       Ajouter
     </button>
 
-    <!-- Two-way binding : filtre -->
-    <input type="text" [(ngModel)]="filterText" placeholder="Filtrer par titre..." />
+    <input
+      type="text"
+      [(ngModel)]="filterText"
+      placeholder="Filtrer par titre..."
+    />
 
-    <!-- Exercice 2 : composant statistiques -->
     <app-task-stats [tasks]="tasks" [title]="'Mes tâches'"></app-task-stats>
 
-    <!-- Exercice 3 : liste avec *ngFor -->
+    <!-- Affichage de la liste filtrée -->
     <div *ngFor="let task of filteredTasks()">
       <app-task-item
         [task]="task"
@@ -48,22 +71,31 @@ export interface Task {
 export class App {
 
   tasks: Task[] = [
-    { id: 1, titre: 'Créer le projet Angular',  completed: true,  priorite: 'high'   },
-    { id: 2, titre: 'Implémenter les bindings', completed: false, priorite: 'medium' },
-    { id: 3, titre: 'Rédiger la documentation', completed: false, priorite: 'low'    },
+    { id: 1, titre: 'Fair TP spring',  completed: true,  priorite: 'high'   },
+    { id: 2, titre: 'Implémenter les interfaces', completed: false, priorite: 'medium' },
+    { id: 3, titre: 'push en github', completed: false, priorite: 'low'    },
   ];
-
   newTitle: string = '';
+  difficulty: 'low' | 'medium' | 'high' = 'medium';
   filterText: string = '';
+
   private nextId = 4;
 
   addTask(): void {
     if (this.newTitle.trim() === '') return;
+
     this.tasks = [
       ...this.tasks,
-      { id: this.nextId++, titre: this.newTitle.trim(), completed: false, priorite: 'medium' }
+      {
+        id: this.nextId++,
+        titre: this.newTitle.trim(),
+        completed: false,
+        priorite: this.difficulty || 'medium'
+      }
     ];
+
     this.newTitle = '';
+    this.difficulty = 'medium';
   }
 
   filteredTasks(): Task[] {
@@ -72,8 +104,6 @@ export class App {
       t.titre.toLowerCase().includes(this.filterText.toLowerCase())
     );
   }
-
-  // Exercice 3 : handlers des événements fils
   onToggle(id: number): void {
     this.tasks = this.tasks.map(t =>
       t.id === id ? { ...t, completed: !t.completed } : t
